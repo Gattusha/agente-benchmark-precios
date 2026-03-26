@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía de Deploy — Vercel</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f; --surface: #111418; --surface2: #1a1f26;
+    --border: #1e252e; --accent: #00e5b0; --accent2: #0080ff;
+    --warn: #ff8c42; --text: #e8edf3; --muted: #5a6472;
+    --mono: 'DM Mono', monospace; --sans: 'Syne', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); padding: 40px 24px; max-width: 860px; margin: 0 auto; }
+
+  h1 { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+  .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 40px; }
+
+  .step { display: flex; gap: 20px; margin-bottom: 32px; }
+  .step-num {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--accent);
+    color: #000; font-weight: 700; font-size: 15px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+  }
+  .step-body { flex: 1; }
+  .step-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .step-desc { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 12px; }
+
+  .cmd {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px;
+    font-family: var(--mono); font-size: 13px; color: var(--accent);
+    margin-bottom: 10px; position: relative;
+  }
+  .cmd-label { font-family: var(--sans); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+
+  .link-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent2); color: #fff; text-decoration: none;
+    padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    transition: opacity .15s;
+  }
+  .link-btn:hover { opacity: .85; }
+  .link-btn.green { background: var(--accent); color: #000; }
+
+  .note {
+    background: rgba(255,140,66,.07); border-left: 3px solid var(--warn);
+    border-radius: 0 8px 8px 0; padding: 11px 14px;
+    font-size: 13px; color: var(--text); line-height: 1.6; margin-top: 10px;
+  }
+  .check {
+    background: rgba(0,229,176,.07); border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0; padding: 11px 14px;
+    font-size: 13px; color: var(--text); line-height: 1.6; margin-top: 10px;
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+
+  .files-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .file-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px;
+  }
+  .file-name { font-family: var(--mono); font-size: 13px; color: var(--accent); margin-bottom: 4px; }
+  .file-desc { font-size: 12px; color: var(--muted); }
+
+  .arch {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px; margin-top: 12px;
+    font-size: 13px; line-height: 2; font-family: var(--mono); color: var(--muted);
+  }
+  .arch span { color: var(--accent); }
+  .arch b { color: var(--text); }
+
+  h2 { font-size: 20px; font-weight: 700; margin: 40px 0 16px; color: var(--accent); }
+
+  @media (max-width: 600px) { .files-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<h1>Deploy en Vercel — Guía paso a paso</h1>
+<p class="subtitle">Agente Analítico Diario · Benchmark de Precios · Opción B</p>
+
+<h2>Parte 1 — Subir a GitHub</h2>
+
+<div class="step">
+  <div class="step-num">1</div>
+  <div class="step-body">
+    <div class="step-title">Crear cuenta en GitHub (si no tienes)</div>
+    <div class="step-desc">Ve a github.com y crea una cuenta gratuita. Si ya tienes cuenta, salta este paso.</div>
+    <a class="link-btn" href="https://github.com/signup" target="_blank">→ github.com/signup</a>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">2</div>
+  <div class="step-body">
+    <div class="step-title">Crear repositorio nuevo</div>
+    <div class="step-desc">En GitHub, haz clic en el botón verde "New" o ve directamente a:</div>
+    <a class="link-btn" href="https://github.com/new" target="_blank">→ github.com/new</a>
+    <div class="note" style="margin-top:12px">
+      Configuración recomendada:<br>
+      · Nombre: <span style="color:var(--accent);font-family:var(--mono)">agente-benchmark-precios</span><br>
+      · Visibilidad: <strong>Private</strong> (no públic — contiene lógica interna)<br>
+      · NO inicializar con README (lo subiremos nosotros)
+    </div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">3</div>
+  <div class="step-body">
+    <div class="step-title">Subir los archivos al repositorio</div>
+    <div class="step-desc">Una vez creado el repo, GitHub te muestra la página vacía con instrucciones. Haz clic en <strong>"uploading an existing file"</strong> y arrastra los 3 archivos incluidos en el ZIP de entrega:</div>
+    <div class="files-grid">
+      <div class="file-card">
+        <div class="file-name">index.html</div>
+        <div class="file-desc">El agente completo (renombrado desde agente_qlik_diario_local.html)</div>
+      </div>
+      <div class="file-card">
+        <div class="file-name">vercel.json</div>
+        <div class="file-desc">Configuración de rutas para Vercel</div>
+      </div>
+      <div class="file-card">
+        <div class="file-name">README.md</div>
+        <div class="file-desc">Descripción del proyecto</div>
+      </div>
+    </div>
+    <div class="check" style="margin-top:12px">Haz clic en "Commit changes" para guardar los archivos.</div>
+  </div>
+</div>
+
+<hr class="divider">
+<h2>Parte 2 — Deploy en Vercel</h2>
+
+<div class="step">
+  <div class="step-num">4</div>
+  <div class="step-body">
+    <div class="step-title">Crear cuenta en Vercel</div>
+    <div class="step-desc">Ve a vercel.com y regístrate con tu cuenta de GitHub. Es gratis y el login con GitHub conecta los repos automáticamente.</div>
+    <a class="link-btn" href="https://vercel.com/signup" target="_blank">→ vercel.com/signup</a>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">5</div>
+  <div class="step-body">
+    <div class="step-title">Importar el repositorio</div>
+    <div class="step-desc">En el dashboard de Vercel, haz clic en <strong>"Add New → Project"</strong> y selecciona el repositorio <code style="color:var(--accent)">agente-benchmark-precios</code> de tu GitHub.</div>
+    <a class="link-btn" href="https://vercel.com/new" target="_blank">→ vercel.com/new</a>
+    <div class="check" style="margin-top:12px">
+      En la pantalla de configuración:<br>
+      · Framework Preset: <strong>Other</strong><br>
+      · Build Command: dejar <strong>vacío</strong><br>
+      · Output Directory: dejar <strong>vacío</strong><br>
+      · Haz clic en <strong>Deploy</strong>
+    </div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">6</div>
+  <div class="step-body">
+    <div class="step-title">Obtener la URL y compartirla</div>
+    <div class="step-desc">En menos de 30 segundos, Vercel genera una URL pública como:</div>
+    <div class="cmd">
+      <div class="cmd-label">Tu URL de Vercel</div>
+      agente-benchmark-precios.vercel.app
+    </div>
+    <div class="step-desc">Comparte esa URL con tus usuarios. Cada uno la abre en su navegador, ingresa su API key de Anthropic una sola vez, y el agente queda listo.</div>
+  </div>
+</div>
+
+<hr class="divider">
+<h2>Parte 3 — Agregar dominio personalizado (opcional)</h2>
+
+<div class="step">
+  <div class="step-num">7</div>
+  <div class="step-body">
+    <div class="step-title">Dominio propio (ej: agente.genommalab.com)</div>
+    <div class="step-desc">En el proyecto de Vercel ve a <strong>Settings → Domains</strong> y agrega tu dominio. Vercel genera los registros DNS que debes agregar en tu proveedor de dominio (GoDaddy, Cloudflare, etc.).</div>
+    <div class="note">Requiere acceso al panel DNS de tu dominio corporativo. Tiempo estimado: 10-15 minutos.</div>
+  </div>
+</div>
+
+<hr class="divider">
+<h2>Arquitectura resultante</h2>
+
+<div class="arch">
+  <b>Usuario</b> → abre <span>agente-benchmark-precios.vercel.app</span><br>
+  &nbsp;&nbsp;&nbsp;&nbsp;↓ ingresa su API key (solo primera vez)<br>
+  <b>Vercel CDN</b> → sirve el <span>index.html</span> estático<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;↓ al ejecutarse (9 AM o manual)<br>
+  <b>Navegador del usuario</b> → llama a <span>api.anthropic.com</span><br>
+  &nbsp;&nbsp;&nbsp;&nbsp;↓ con MCP de Qlik y Gmail del usuario<br>
+  <b>Resultado</b> → <span>reporte en pantalla</span> + <span>email enviado</span>
+</div>
+
+<div class="check" style="margin-top:20px">
+  <strong>Tiempo total estimado:</strong> 15-20 minutos desde cero.<br>
+  <strong>Costo:</strong> $0 — Vercel hobby plan es gratuito para este uso.<br>
+  <strong>Actualizaciones:</strong> Cualquier cambio al HTML en GitHub se despliega automáticamente en segundos.
+</div>
+
+</body>
+</html>
